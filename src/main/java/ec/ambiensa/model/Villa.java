@@ -12,6 +12,9 @@ public class Villa {
     private double precio;
     private String estado; // DISPONIBLE, RESERVADA
 
+    @Version                       // control optimista: Hibernate incrementa la version en cada UPDATE
+    private Long version;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "proyecto_id")
     private Proyecto proyecto;
@@ -35,6 +38,7 @@ public class Villa {
         this.proyecto = proyecto; this.tipo = tipo;
     }
     public Long getId() { return id; }
+    public Long getVersion() { return version; }
     public void setCodigo(String codigo) { this.codigo = codigo; }
     public void setPrecio(double precio) { this.precio = precio; }
     public void setProyecto(Proyecto proyecto) { this.proyecto = proyecto; }

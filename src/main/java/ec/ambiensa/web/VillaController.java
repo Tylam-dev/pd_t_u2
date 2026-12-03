@@ -2,7 +2,10 @@ package ec.ambiensa.web;
 
 import ec.ambiensa.model.Villa;
 import ec.ambiensa.service.VillaService;
+import org.springframework.dao.DataAccessException;
 import org.springframework.data.domain.Page;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -41,14 +44,27 @@ public class VillaController {
     }
 
     @PostMapping("/guardar")
-    public String guardar(@RequestParam(required = false) Long id, @RequestParam String codigo,
-                          @RequestParam double precio, @RequestParam String estado,
-                          @RequestParam Long proyectoId, @RequestParam Long tipoId) {
-        if (id == null) service.crear(codigo, precio, estado, proyectoId, tipoId);
-        else service.actualizar(id, codigo, precio, estado, proyectoId, tipoId);
+    public String guardar(@RequestParam(required = false) Long id, @RequestParam(required = false) Long version,
+                          @RequestParam String codigo, @RequestParam double precio, @RequestParam String estado,
+                          @RequestParam Long proyectoId, @RequestParam Long tipoId, RedirectAttributes ra) {
+        try {
+            if (id == null) service.crear(codigo, precio, estado, proyectoId, tipoId);
+            else service.actualizar(id, version, codigo, precio, estado, proyectoId, tipoId);
+            ra.addFlashAttribute("mensaje", "Villa guardada correctamente.");
+        } catch (ObjectOptimisticLockingFailureException e) {   // otro usuario la modifico antes (@Version)
+            ra.addFlashAttribute("error", "Conflicto: otro usuario modifico esta villa. Se cancelo el cambio; vuelve a abrirla y editala.");
+        } catch (DataAccessException e) {            // por ejemplo, codigo repetido (UNIQUE)
+            ra.addFlashAttribute("error", "No se pudo guardar: el codigo de villa ya existe o falta un dato.");
+        }
         return "redirect:/villas";
     }
 
     @PostMapping("/{id}/eliminar")
-    public String eliminar(@PathVariable Long id) { service.eliminar(id); return "redirect:/villas"; }
+    public String eliminar(@PathVariable Long id, RedirectAttributes ra) {
+        try { service.eliminar(id); ra.addFlashAttribute("mensaje", "Villa eliminada."); }
+        catch (DataAccessException e) {              // clave foranea: la villa tiene reservas
+            ra.addFlashAttribute("error", "No se puede eliminar: la villa tiene reservas asociadas.");
+        }
+        return "redirect:/villas";
+    }
 }

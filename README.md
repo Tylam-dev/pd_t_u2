@@ -15,4 +15,14 @@ Requiere JDK 21 y Maven 3.9+.
 ```
 mvn spring-boot:run      # http://localhost:8080  (CRUD en /villas)
 ```
-SQLite crea `ambiensa.db`; al iniciar se recrea y `DataLoader` inserta datos de ejemplo (2 proyectos, 9 villas, 3 reservas…).
+SQLite crea `ambiensa.db` y **Flyway** aplica las migraciones de `src/main/resources/db/migration` al arrancar (solo las pendientes):
+
+| Migración | Contenido |
+|---|---|
+| `V1__esquema_inicial.sql` | 8 tablas con claves foráneas, `NOT NULL` y `UNIQUE` (código de villa) |
+| `V2__datos_ejemplo.sql` | 2 proyectos, 9 villas, 3 servicios, 2 clientes, 2 vendedores, 3 reservas |
+| `V3__version_en_villa.sql` | columna `version` para el control optimista (`@Version`) |
+
+Hibernate no toca el esquema (`ddl-auto=none`). La base se conserva entre ejecuciones; para reiniciar con los datos de ejemplo borra `ambiensa.db*`. `DataLoader` quedó desactivado (se activa con `ambiensa.dataloader=true`).
+
+**Control optimista:** `Villa` tiene `@Version`; si dos usuarios editan la misma villa, el segundo ve un aviso de conflicto en lugar de sobrescribir el cambio.

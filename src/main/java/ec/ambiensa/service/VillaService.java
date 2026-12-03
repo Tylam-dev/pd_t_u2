@@ -3,6 +3,8 @@ package ec.ambiensa.service;
 import ec.ambiensa.model.*;
 import ec.ambiensa.repo.*;
 import jakarta.persistence.EntityManager;
+import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,8 +38,11 @@ public class VillaService {
 
     // UPDATE: la entidad esta "managed"; Hibernate detecta el cambio y genera el UPDATE al confirmar
     @Transactional
-    public void actualizar(Long id, String codigo, double precio, String estado, Long proyectoId, Long tipoId) {
+    public void actualizar(Long id, Long versionForm, String codigo, double precio, String estado, Long proyectoId, Long tipoId) {
         Villa v = villas.findById(id).orElseThrow();
+        // Control optimista: si la villa cambio desde que se abrio el formulario, la version ya no coincide
+        if (versionForm != null && !versionForm.equals(v.getVersion()))
+            throw new ObjectOptimisticLockingFailureException(Villa.class, id);
         v.setCodigo(codigo); v.setPrecio(precio); v.setEstado(estado);
         v.setProyecto(em.getReference(Proyecto.class, proyectoId));
         v.setTipo(em.getReference(TipoVilla.class, tipoId));

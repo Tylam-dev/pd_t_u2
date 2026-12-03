@@ -3,11 +3,14 @@ package ec.ambiensa;
 import ec.ambiensa.model.*;
 import jakarta.persistence.EntityManager;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 
+/** Desactivado: los datos de ejemplo ahora vienen de la migracion V2 (Flyway). Se activa con ambiensa.dataloader=true. */
 @Component
+@ConditionalOnProperty(name = "ambiensa.dataloader", havingValue = "true")
 public class DataLoader implements CommandLineRunner {
     private final EntityManager em;
     public DataLoader(EntityManager em) { this.em = em; }

@@ -12,6 +12,8 @@
 <h2>Ambiensa S.A. - CRUD de Villas (Create, Read, Update, Delete)</h2>
 <a href="/">&larr; Consultas JPQL</a> &nbsp; <a class="btn" href="/villas/nueva">+ Crear villa</a>
 
+<p th:if="${mensaje}" style="color:#175" th:text="${mensaje}"></p>
+<p th:if="${error}" style="color:#a33;font-weight:bold" th:text="${error}"></p>
 <h3>Filtrado, ordenamiento y paginacion (3 por pagina)</h3>
 <code>SELECT v FROM Villa v JOIN FETCH v.proyecto JOIN FETCH v.tipo WHERE v.precio &lt;= :max AND (:estado = '' OR v.estado = :estado) ORDER BY v.precio ASC|DESC, v.codigo ASC &mdash; Pageable (LIMIT/OFFSET)</code>
 <form method="get" action="/villas">
@@ -23,9 +25,9 @@
    <option value="desc" th:selected="${orden=='desc'}">Descendente</option></select>
  <button class="btn">Filtrar</button>
 </form>
-<table><tr><th>Id</th><th>Codigo</th><th>Proyecto</th><th>Tipo</th><th>Estado</th><th>Precio (USD)</th><th>Acciones</th></tr>
+<table><tr><th>Id</th><th>Codigo</th><th>Proyecto</th><th>Tipo</th><th>Estado</th><th>Ver.</th><th>Precio (USD)</th><th>Acciones</th></tr>
 <tr th:each="v : ${page.content}"><td th:text="${v.id}"></td><td th:text="${v.codigo}"></td>
- <td th:text="${v.proyecto.nombre}"></td><td th:text="${v.tipo.nombre}"></td><td th:text="${v.estado}"></td>
+ <td th:text="${v.proyecto.nombre}"></td><td th:text="${v.tipo.nombre}"></td><td th:text="${v.estado}"></td><td th:text="${v.version}"></td>
  <td th:text="${#numbers.formatDecimal(v.precio,1,'COMMA',2,'POINT')}"></td>
  <td><a class="btn" th:href="@{/villas/{id}/editar(id=${v.id})}">Editar</a>
   <form method="post" th:action="@{/villas/{id}/eliminar(id=${v.id})}" onsubmit="return confirm('Eliminar villa?')"><button class="btn del">Eliminar</button></form></td></tr></table>
