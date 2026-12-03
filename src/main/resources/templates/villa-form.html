@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head><meta charset="UTF-8"><title>Ambiensa S.A. - Villa</title>
+<style>body{font-family:Calibri,Arial,sans-serif;margin:24px;background:#f6f7f9} h2{color:#1d4e89} label{display:block;margin:8px 0 2px}
+.btn{background:#1d4e89;color:#fff;border:0;padding:5px 12px;cursor:pointer;margin-top:10px}</style></head>
+<body>
+<h2 th:text="${villa == null} ? 'Crear villa' : 'Editar villa'"></h2>
+<form method="post" action="/villas/guardar">
+ <input type="hidden" name="id" th:if="${villa != null}" th:value="${villa.id}">
+ <label>Codigo</label><input name="codigo" required th:value="${villa != null} ? ${villa.codigo}">
+ <label>Precio (USD)</label><input name="precio" type="number" step="0.01" required th:value="${villa != null} ? ${villa.precio}">
+ <label>Estado</label><select name="estado"><option th:selected="${villa != null and villa.estado=='DISPONIBLE'}">DISPONIBLE</option><option th:selected="${villa != null and villa.estado=='RESERVADA'}">RESERVADA</option></select>
+ <label>Proyecto</label><select name="proyectoId"><option th:each="p : ${proyectos}" th:value="${p.id}" th:text="${p.nombre}" th:selected="${villa != null and villa.proyecto.id==p.id}"></option></select>
+ <label>Tipo de villa</label><select name="tipoId"><option th:each="t : ${tipos}" th:value="${t.id}" th:text="${t.nombre}" th:selected="${villa != null and villa.tipo.id==t.id}"></option></select>
+ <br><button class="btn">Guardar</button> <a href="/villas">Cancelar</a>
+</form></body></html>

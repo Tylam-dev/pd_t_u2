@@ -31,12 +31,17 @@ public class DataLoader implements CommandLineRunner {
             new Villa("CC-03", 152000, "RESERVADA", p1, t1),
             new Villa("VR-01", 132000, "DISPONIBLE", p2, t1),
             new Villa("VR-02", 189000, "RESERVADA", p2, t2),
+            new Villa("CC-04", 175000, "DISPONIBLE", p1, t2),
+            new Villa("CC-05", 158000, "DISPONIBLE", p1, t1),
+            new Villa("VR-03", 141000, "DISPONIBLE", p2, t1),
+            new Villa("VR-04", 205000, "RESERVADA", p2, t2),
         };
         v[0].getServicios().add(piscina); v[0].getServicios().add(seg);
         v[1].getServicios().add(seg);     v[1].getServicios().add(club);
         v[2].getServicios().add(seg);
         v[3].getServicios().add(club);
         v[4].getServicios().add(piscina); v[4].getServicios().add(seg); v[4].getServicios().add(club);
+        v[5].getServicios().add(club); v[6].getServicios().add(piscina);
         for (Villa x : v) em.persist(x);
 
         Cliente c1 = new Cliente("Maria Torres", "maria@correo.com");

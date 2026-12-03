@@ -1,61 +1,18 @@
-# Ambiensa S.A. – Persistencia con JPA (Tarea 2, Unidad 2)
+# Ambiensa S.A. – Sistema con JPA e Hibernate (Examen práctico, Persistencia de Datos)
 
-Aplicación de ejemplo de **Jakarta Persistence (JPA) con Hibernate** para una inmobiliaria (Ambiensa S.A.).
-Usa Spring Boot, SQLite y un frontend sencillo con Thymeleaf. Materia: Persistencia de Datos – Universidad Politécnica Salesiana.
+Aplicación Java (Spring Boot 3.3, JPA/Hibernate, SQLite, Thymeleaf) para la inmobiliaria Ambiensa S.A. (https://www.ambiensa.com).
 
-## Modelo
-Siete entidades: `Proyecto`, `TipoVilla`, `Villa`, `Servicio`, `Cliente`, `Vendedor` y `Reserva`.
+## Entidades (7) y relaciones
+Proyecto 1–N Villa · TipoVilla 1–N Villa · Villa N–N Servicio (`villa_servicio`) · Villa 1–N Reserva · Cliente 1–N Reserva · Vendedor 1–N Reserva.
 
-| Relación | Tipo |
-|---|---|
-| Proyecto – Villa | 1 a N |
-| TipoVilla – Villa | 1 a N |
-| Villa – Servicio | N a N (tabla `villa_servicio`) |
-| Villa – Reserva | 1 a N |
-| Cliente – Reserva | 1 a N |
-| Vendedor – Reserva | 1 a N |
+## Funcionalidad
+- **CRUD de Villa** (`/villas`): crear, listar, editar y eliminar (`VillaService`, `@Transactional`).
+- **Consultas JPQL** (`VillaRepository`, `ReservaRepository`, pantalla `/`): parámetros nombrados, JOIN FETCH, UPDATE masivo, GROUP BY.
+- **Filtrado + ordenamiento + paginación** (`VillaRepository.buscarPaginado`, `Pageable`, 3 por página).
 
-## Requisitos
-- JDK 21
-- Maven 3.9 o superior
-- Conexión a Internet la primera vez (descarga de dependencias)
-
-No hay que instalar ninguna base de datos: SQLite crea el archivo `ambiensa.db` en la carpeta del proyecto.
-
-## Cómo ejecutarlo
-```bash
-git clone git@github.com:Tylam-dev/pd_t_u2.git
-cd pd_t_u2
-mvn spring-boot:run
+## Ejecutar
+Requiere JDK 21 y Maven 3.9+.
 ```
-Luego abre <http://localhost:8080>.
-
-También se puede generar el JAR y ejecutarlo:
-```bash
-mvn -DskipTests package
-java -jar target/ambiensa-jpa-1.0.0.jar
+mvn spring-boot:run      # http://localhost:8080  (CRUD en /villas)
 ```
-
-Al iniciar, la base se **recrea** (`spring.jpa.hibernate.ddl-auto=create`) y `DataLoader` inserta datos de ejemplo: 2 proyectos, 2 tipos de villa, 5 villas, 3 servicios, 2 clientes, 2 vendedores y 3 reservas.
-
-## Qué muestra la página
-1. **SELECT con parámetros nombrados:** villas de un proyecto con precio máximo (formulario editable).
-2. **JOIN FETCH:** villas disponibles con tipo, proyecto y servicios en una sola consulta (evita el problema N+1).
-3. **UPDATE masivo:** reajuste porcentual de precios de un proyecto (formulario; muestra las filas actualizadas).
-4. **JOIN FETCH de reservas:** reserva con villa, cliente y vendedor.
-5. **Agregación GROUP BY:** número de reservas y monto total por vendedor.
-6. **Ciclo de vida:** `CicloVidaDemo` recorre los estados *new*, *managed*, *detached* y *removed*.
-
-Las consultas JPQL están en `VillaRepository` y `ReservaRepository`. En la consola se imprime el SQL que genera Hibernate (`spring.jpa.show-sql=true`).
-
-## Estructura
-```
-src/main/java/ec/ambiensa/
-  model/   entidades JPA
-  repo/    repositorios con consultas JPQL (@Query)
-  web/     controlador y demostración del ciclo de vida
-  DataLoader.java   datos de ejemplo
-src/main/resources/
-  application.properties
-  templates/index.html
-```
+SQLite crea `ambiensa.db`; al iniciar se recrea y `DataLoader` inserta datos de ejemplo (2 proyectos, 9 villas, 3 reservas…).

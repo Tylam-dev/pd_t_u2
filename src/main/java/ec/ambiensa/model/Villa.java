@@ -35,6 +35,10 @@ public class Villa {
         this.proyecto = proyecto; this.tipo = tipo;
     }
     public Long getId() { return id; }
+    public void setCodigo(String codigo) { this.codigo = codigo; }
+    public void setPrecio(double precio) { this.precio = precio; }
+    public void setProyecto(Proyecto proyecto) { this.proyecto = proyecto; }
+    public void setTipo(TipoVilla tipo) { this.tipo = tipo; }
     public String getCodigo() { return codigo; }
     public double getPrecio() { return precio; }
     public String getEstado() { return estado; }
