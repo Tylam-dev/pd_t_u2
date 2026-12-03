@@ -3,7 +3,6 @@ package ec.ambiensa.service;
 import ec.ambiensa.model.*;
 import ec.ambiensa.repo.*;
 import jakarta.persistence.EntityManager;
-import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
