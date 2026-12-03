@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head><meta charset="UTF-8"><title>Ambiensa S.A. - Proyectos</title>
+<style>
+ body{font-family:Calibri,Arial,sans-serif;margin:24px;color:#222;background:#f6f7f9}
+ h2{color:#1d4e89} code{display:block;background:#eef1f5;padding:6px 8px;font-size:12px;margin-bottom:8px}
+ table{border-collapse:collapse;background:#fff;margin:8px 0} th,td{border:1px solid #ccd;padding:4px 10px;font-size:13px}
+ th{background:#1d4e89;color:#fff} .btn{background:#1d4e89;color:#fff;border:0;padding:4px 10px;font-size:13px;cursor:pointer}
+</style></head>
+<body>
+<h2>Ambiensa S.A. - Consulta de Proyectos</h2>
+<a href="/">&larr; Consultas JPQL</a> &nbsp; <a href="/villas">CRUD de Villas</a>
+<h3>Resumen por proyecto (LEFT JOIN + GROUP BY)</h3>
+<code>SELECT p.id, p.nombre, p.ciudad, COUNT(v), SUM(CASE WHEN v.estado = 'DISPONIBLE' THEN 1 ELSE 0 END), AVG(v.precio) FROM Proyecto p LEFT JOIN p.villas v WHERE (:ciudad = '' OR p.ciudad = :ciudad) GROUP BY p.id, p.nombre, p.ciudad ORDER BY p.nombre</code>
+<form method="get" action="/proyectos">
+ Ciudad: <select name="ciudad"><option value="" th:selected="${ciudad==''}">Todas</option>
+  <option th:each="c : ${ciudades}" th:value="${c}" th:text="${c}" th:selected="${c==ciudad}"></option></select>
+ <button class="btn">Filtrar</button>
+</form>
+<table><tr><th>Id</th><th>Proyecto</th><th>Ciudad</th><th>Villas</th><th>Disponibles</th><th>Precio promedio (USD)</th></tr>
+<tr th:each="f : ${filas}"><td th:text="${f[0]}"></td><td th:text="${f[1]}"></td><td th:text="${f[2]}"></td>
+ <td th:text="${f[3]}"></td><td th:text="${f[4]}"></td>
+ <td th:text="${#numbers.formatDecimal(f[5],1,'COMMA',2,'POINT')}"></td></tr></table>
+<p th:if="${#lists.isEmpty(filas)}">No hay proyectos para ese filtro.</p>
+</body></html>
